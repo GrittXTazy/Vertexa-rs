@@ -1,0 +1,78 @@
+use glam::Vec3;
+use glium::{Display, Texture2d, glutin::surface::WindowSurface, texture::texture2d};
+use uuid::Uuid;
+
+use crate::scene::{self, mesh::Mesh, scene::Scene};
+
+pub fn create_none_texture(
+    tile_dimensions: [u8; 2],
+    display: &Display<WindowSurface>,
+) -> Result<Texture2d, glium::texture::TextureCreationError> {
+    let tile_pixels: Vec<u8> = (0..tile_dimensions[1])
+        .flat_map(|y| {
+            (0..tile_dimensions[0]).flat_map(move |x| {
+                if (x / 8 + y / 8) % 2 == 0 {
+                    [128, 0, 128, 255]
+                } else {
+                    [0, 0, 0, 255]
+                }
+            })
+        })
+        .collect();
+
+    let tile_image = glium::texture::RawImage2d::from_raw_rgba_reversed(
+        &tile_pixels,
+        (tile_dimensions[0] as u32, tile_dimensions[1] as u32),
+    );
+    glium::texture::Texture2d::new(display, tile_image)
+}
+
+pub struct Object {
+    pub id: Uuid,
+    pub name: String,
+    pub mesh: Mesh,
+    pub position: Option<Vec3>,
+    pub rotation: Option<Vec3>,
+    pub scale: Option<Vec3>,
+
+    pub diffuse_tex: Option<Texture2d>,
+    pub normal_map: Option<Texture2d>,
+}
+
+impl Object {
+    pub fn new(
+        name: String,
+        mesh: Mesh,
+        position: Option<Vec3>,
+        rotation: Option<Vec3>,
+        scale: Option<Vec3>,
+    ) -> Self {
+        Self {
+            id: Uuid::new_v4(),
+            name,
+            mesh,
+            position,
+            rotation,
+            scale,
+
+            diffuse_tex: None,
+            normal_map: None,
+        }
+    }
+
+    // --- Setters --- //
+
+    pub fn set_diffuse_texture(&mut self, tex: Texture2d) {
+        self.diffuse_tex = Some(tex);
+    }
+
+    pub fn set_normal_map_texture(&mut self, tex: Texture2d) {
+        self.normal_map = Some(tex);
+    }
+
+    // --- Getters --- //
+
+    pub fn get_diffuse_texture<'a>(&'a self, scene: &'a Scene) -> Option<&'a Texture2d> {
+        Some(self.diffuse_tex.as_ref().unwrap_or(&scene.none_texture))
+    }
+}
