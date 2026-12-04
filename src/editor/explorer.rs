@@ -5,12 +5,14 @@ use crate::{
 use imgui::{Condition, DragDropFlags, TreeNodeFlags, Ui, WindowFlags};
 use std::collections::HashSet;
 
+#[derive(Debug, Clone)]
 pub enum Action {
     Select(NodeId),
     Reparent { id: NodeId, to: Option<NodeId> },
     ToggleVisible(NodeId),
 }
 
+#[derive(Debug, Clone)]
 pub struct Explorer {
     pub visible: bool,
     pub filter: String,
@@ -123,7 +125,7 @@ impl Explorer {
         }
     }
 
-    pub fn draw(&mut self, ui: &Ui, scene: &Scene) {
+    pub fn draw(&mut self, ui: &Ui, scene: &Scene, ui_handle: &Ui_Handle) {
         let filter = self.filter.trim().to_lowercase();
         let roots: Vec<_> = scene.nodes.iter().filter(|node| {
             !scene.nodes.iter().any(|parent| {
@@ -146,7 +148,11 @@ impl Explorer {
                     self.draw_root_drop_zone(ui);
                 }
                 if let Some(_tab_item) = ui.tab_item("Windows") {
-                    
+                    for v in &ui_handle.some_windows {
+                        if !v.visible { continue; }
+
+                        (v.content)(ui, scene);
+                    }
                 }
             }
         });

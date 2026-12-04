@@ -2,13 +2,14 @@ use imgui::Ui;
 
 use crate::{editor::{explorer::Explorer, properties::Properties}, scene::{scene::Scene}};
 
+#[derive(Debug, Clone)]
 pub struct some_window{
-    visible: bool,
-    content: fn(&Ui, &mut Scene),
+    pub visible: bool,
+    pub content: fn(&Ui, &Scene),
 }
 
 impl some_window{
-    pub fn new(func: fn(&Ui, &mut Scene)) -> Self{
+    pub fn new(func: fn(&Ui, &Scene)) -> Self{
         Self{
             visible: false,
             content: func
@@ -16,6 +17,7 @@ impl some_window{
     }
 }
 
+#[derive(Debug, Clone)]
 pub struct Ui_Handle {
     pub explorer: Explorer,
     pub properties: Properties,
@@ -34,7 +36,7 @@ impl Ui_Handle{
     }
 
     pub fn draw(&mut self, ui: &Ui, scene: &mut Scene) {
-        self.explorer.draw(ui, scene);
+        self.explorer.draw(ui, scene, &self.clone());
         self.properties.draw(ui, scene);
 
         for v in &self.some_windows {

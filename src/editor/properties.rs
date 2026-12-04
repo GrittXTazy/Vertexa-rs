@@ -3,6 +3,7 @@ use glutin::surface::SurfaceType::Window;
 use imgui::{TreeNodeFlags, Ui, WindowFlags};
 use crate::scene::{object::Object, scene::Scene};
 
+#[derive(Debug, Clone)]
 pub struct Properties{
 
 }
