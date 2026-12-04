@@ -6,6 +6,7 @@ in vec2 v_tex_coords;
 
 out vec4 color;
 
+uniform vec4 u_color;
 uniform vec3 u_light;
 uniform sampler2D diffuse_tex;
 uniform sampler2D normal_tex;
@@ -42,5 +43,5 @@ void main() {
     vec3 half_direction = normalize(normalize(u_light) + camera_dir);
     float specular = pow(max(dot(half_direction, real_normal), 0.0), 16.0);
 
-    color = vec4(ambient_color + diffuse * diffuse_color + specular * specular_color, 1.0);
+    color = vec4(ambient_color + diffuse * diffuse_color + specular * specular_color, 1.0) + u_color;
 }

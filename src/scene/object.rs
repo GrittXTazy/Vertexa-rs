@@ -1,6 +1,7 @@
-use glam::Vec3;
+use glam::{Vec3, Vec4};
 use glium::{Display, Texture2d, glutin::surface::WindowSurface, texture::texture2d};
 use uuid::Uuid;
+use winit::platform::windows::Color;
 
 use crate::{editor::node::NodeId, scene::{self, mesh::Mesh, scene::Scene}};
 
@@ -33,6 +34,8 @@ pub struct Object {
     pub name: String,
     pub mesh: Mesh,
     pub visible: bool,
+
+    pub color: Vec4,
     pub position: Option<Vec3>,
     pub rotation: Option<Vec3>,
     pub scale: Option<Vec3>,
@@ -49,6 +52,8 @@ impl Object {
             name,
             mesh,
             visible: true,
+
+            color: Vec4::new(255.0, 255.0, 255.0, 255.0),
             position,
             rotation,
             scale,
@@ -76,5 +81,9 @@ impl Object {
 
     pub fn get_diffuse_texture<'a>(&'a self, scene: &'a Scene) -> Option<&'a Texture2d> {
         Some(self.diffuse_tex.as_ref().unwrap_or(&scene.none_texture))
+    }
+
+    pub fn get_color(&self) -> Vec4 {
+        self.color
     }
 }

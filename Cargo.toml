@@ -3,11 +3,28 @@ name = "vertexa-rs"
 version = "0.1.0"
 edition = "2024"
 
+[profile.dev]
+opt-level = 2
+
+[lib]
+name = "vertexa"
+
+[[bin]]
+name = "vertexa"
+path = "src/main.rs"
+
 [dependencies]
-egui = "0.38.0"
-egui_glium = "0.33.2"
+dear-imgui-rs = "0.23.0"
 glam = "0.34.3"
-glium = "0.36.0"
+glium = "0.35.0"
+glutin = "0.32.3"
+glutin-winit = "0.5.0"
 image = "0.25.10"
+imgui = "0.12.0"
+imgui-glium-renderer = "0.13.0"
+imgui-winit-support = "0.13.0"
+nalgebra = "0.35.0"
+ncollide3d = "0.33.0"
+nphysics3d = "0.24.0"
 uuid = { version = "1.29.3", features = ["v4", ], }
-wgpu = "30.0.2"
+winit = "0.30.13"
