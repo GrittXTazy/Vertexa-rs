@@ -36,9 +36,9 @@ impl Mesh{
         Self {
             vertices: [
                 // Back: z = 1
-                Vertex { position: [ -1.0,  1.0,  1.0 ], normal: [0.0, 0.0, 1.0], tex_coords: [0.0, 1.0] },
-                Vertex { position: [  1.0,  1.0,  1.0 ], normal: [0.0, 0.0, 1.0], tex_coords: [1.0, 1.0] },
                 Vertex { position: [ -1.0, -1.0,  1.0 ], normal: [0.0, 0.0, 1.0], tex_coords: [0.0, 0.0] },
+                Vertex { position: [  1.0,  1.0,  1.0 ], normal: [0.0, 0.0, 1.0], tex_coords: [1.0, 1.0] },
+                Vertex { position: [ -1.0,  1.0,  1.0 ], normal: [0.0, 0.0, 1.0], tex_coords: [0.0, 1.0] },
  
                 Vertex { position: [  1.0, -1.0,  1.0 ], normal: [0.0, 0.0, 1.0], tex_coords: [1.0, 0.0] },
                 Vertex { position: [  1.0,  1.0,  1.0 ], normal: [0.0, 0.0, 1.0], tex_coords: [1.0, 1.0] },
@@ -49,9 +49,9 @@ impl Mesh{
                 Vertex { position: [  1.0,  1.0, -1.0 ], normal: [0.0, 0.0, -1.0], tex_coords: [1.0, 1.0] },
                 Vertex { position: [ -1.0, -1.0, -1.0 ], normal: [0.0, 0.0, -1.0], tex_coords: [0.0, 0.0] },
  
-                Vertex { position: [  1.0, -1.0, -1.0 ], normal: [0.0, 0.0, -1.0], tex_coords: [1.0, 0.0] },
-                Vertex { position: [  1.0,  1.0, -1.0 ], normal: [0.0, 0.0, -1.0], tex_coords: [1.0, 1.0] },
                 Vertex { position: [ -1.0, -1.0, -1.0 ], normal: [0.0, 0.0, -1.0], tex_coords: [0.0, 0.0] },
+                Vertex { position: [  1.0,  1.0, -1.0 ], normal: [0.0, 0.0, -1.0], tex_coords: [1.0, 1.0] },
+                Vertex { position: [  1.0, -1.0, -1.0 ], normal: [0.0, 0.0, -1.0], tex_coords: [1.0, 0.0] },
 
                 // Down: y = -1
                 Vertex { position: [-1.0, -1.0,  1.0], normal: [0.0, -1.0, 0.0], tex_coords: [0.0, 1.0] },
@@ -59,13 +59,13 @@ impl Mesh{
                 Vertex { position: [ 1.0, -1.0,  1.0], normal: [0.0, -1.0, 0.0], tex_coords: [1.0, 1.0] },
 
                 Vertex { position: [ 1.0, -1.0,  1.0], normal: [0.0, -1.0, 0.0], tex_coords: [1.0, 1.0] },
-                Vertex { position: [ 1.0, -1.0, -1.0], normal: [0.0, -1.0, 0.0], tex_coords: [1.0, 0.0] },
                 Vertex { position: [-1.0, -1.0, -1.0], normal: [0.0, -1.0, 0.0], tex_coords: [0.0, 0.0] },
+                Vertex { position: [ 1.0, -1.0, -1.0], normal: [0.0, -1.0, 0.0], tex_coords: [1.0, 0.0] },
 
                 // Up: y = 1
-                Vertex { position: [-1.0, 1.0,  1.0], normal: [0.0, 1.0, 0.0], tex_coords: [0.0, 0.0] },
-                Vertex { position: [-1.0, 1.0, -1.0], normal: [0.0, 1.0, 0.0], tex_coords: [0.0, 1.0] },
                 Vertex { position: [ 1.0, 1.0,  1.0], normal: [0.0, 1.0, 0.0], tex_coords: [1.0, 0.0] },
+                Vertex { position: [-1.0, 1.0, -1.0], normal: [0.0, 1.0, 0.0], tex_coords: [0.0, 1.0] },
+                Vertex { position: [-1.0, 1.0,  1.0], normal: [0.0, 1.0, 0.0], tex_coords: [0.0, 0.0] },
 
                 Vertex { position: [ 1.0, 1.0,  1.0], normal: [0.0, 1.0, 0.0], tex_coords: [1.0, 0.0] },
                 Vertex { position: [ 1.0, 1.0, -1.0], normal: [0.0, 1.0, 0.0], tex_coords: [1.0, 1.0] },
@@ -81,13 +81,13 @@ impl Mesh{
                 Vertex { position: [1.0, -1.0,  1.0], normal: [1.0, 0.0, 0.0], tex_coords: [0.0, 0.0] },
 
                 // Left: x = -1
-                Vertex { position: [-1.0, -1.0,  1.0], normal: [-1.0, 0.0, 0.0], tex_coords: [0.0, 0.0] },
-                Vertex { position: [-1.0, -1.0, -1.0], normal: [-1.0, 0.0, 0.0], tex_coords: [1.0, 0.0] },
-                Vertex { position: [-1.0,  1.0, -1.0], normal: [-1.0, 0.0, 0.0], tex_coords: [1.0, 1.0] },
+                Vertex { position: [-1.0, -1.0,  1.0], normal: [-1.0, 0.0, 0.0], tex_coords: [1.0, 0.0] },
+                Vertex { position: [-1.0,  1.0, -1.0], normal: [-1.0, 0.0, 0.0], tex_coords: [0.0, 1.0] },
+                Vertex { position: [-1.0, -1.0, -1.0], normal: [-1.0, 0.0, 0.0], tex_coords: [0.0, 0.0] },
 
-                Vertex { position: [-1.0,  1.0, -1.0], normal: [-1.0, 0.0, 0.0], tex_coords: [1.0, 1.0] },
-                Vertex { position: [-1.0,  1.0,  1.0], normal: [-1.0, 0.0, 0.0], tex_coords: [0.0, 1.0] },
-                Vertex { position: [-1.0, -1.0,  1.0], normal: [-1.0, 0.0, 0.0], tex_coords: [0.0, 0.0] },
+                Vertex { position: [-1.0,  1.0, -1.0], normal: [-1.0, 0.0, 0.0], tex_coords: [0.0, 1.0] },
+                Vertex { position: [-1.0, -1.0,  1.0], normal: [-1.0, 0.0, 0.0], tex_coords: [1.0, 0.0] },
+                Vertex { position: [-1.0,  1.0,  1.0], normal: [-1.0, 0.0, 0.0], tex_coords: [1.0, 1.0] },
 
             ].to_vec(),
             shape: None,

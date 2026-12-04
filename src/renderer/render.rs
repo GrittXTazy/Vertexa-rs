@@ -1,8 +1,8 @@
 use std::time::Instant;
-use glium::{Display, Frame, Surface, glutin::surface::WindowSurface};
-use crate::{math::vertex::Vertex, scene::{fly_camera::FlyCamera, scene::Scene}};
+use glium::{Display, Frame, Surface, glutin::surface::WindowSurface, winit::{event::WindowEvent, window::Window}};
+use crate::{editor::explorer::Explorer, math::vertex::Vertex, scene::{fly_camera::FlyCamera, scene::Scene}};
 
-pub fn global_draw(display: &Display<WindowSurface>, target: &mut Frame, camera: &mut FlyCamera, scene: &mut Scene, last_frame: &mut f32) {
+pub fn global_draw(display: &Display<WindowSurface>, window: &Window, target: &mut Frame, egui_ctx: &mut egui_glium::EguiGlium, explorer: &mut Explorer, camera: &mut FlyCamera, scene: &mut Scene, last_frame: &mut f32) {
     let now = Instant::now().elapsed().as_secs_f32(); let dt = now - *last_frame;
     let indices = glium::index::NoIndices(glium::index::PrimitiveType::TrianglesList);
 
@@ -41,8 +41,14 @@ pub fn global_draw(display: &Display<WindowSurface>, target: &mut Frame, camera:
             write: true,
             ..Default::default()
         },
+        backface_culling: glium::BackfaceCullingMode::CullClockwise,
         ..Default::default()
     };
-
     scene.draw(target, &indices, &program, &params);
+    
+    egui_ctx.run(window, |ctx| {
+        explorer.draw(ctx, scene);
+    });
+
+    egui_ctx.paint(display, target);
 }

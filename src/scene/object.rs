@@ -2,7 +2,7 @@ use glam::Vec3;
 use glium::{Display, Texture2d, glutin::surface::WindowSurface, texture::texture2d};
 use uuid::Uuid;
 
-use crate::scene::{self, mesh::Mesh, scene::Scene};
+use crate::{editor::node::NodeId, scene::{self, mesh::Mesh, scene::Scene}};
 
 pub fn create_none_texture(
     tile_dimensions: [u8; 2],
@@ -29,8 +29,10 @@ pub fn create_none_texture(
 
 pub struct Object {
     pub id: Uuid,
+    pub node_id: NodeId,
     pub name: String,
     pub mesh: Mesh,
+    pub visible: bool,
     pub position: Option<Vec3>,
     pub rotation: Option<Vec3>,
     pub scale: Option<Vec3>,
@@ -40,17 +42,13 @@ pub struct Object {
 }
 
 impl Object {
-    pub fn new(
-        name: String,
-        mesh: Mesh,
-        position: Option<Vec3>,
-        rotation: Option<Vec3>,
-        scale: Option<Vec3>,
-    ) -> Self {
+    pub fn new(name: String, mesh: Mesh, node_id: NodeId, position: Option<Vec3>, rotation: Option<Vec3>, scale: Option<Vec3>) -> Self {
         Self {
             id: Uuid::new_v4(),
+            node_id,
             name,
             mesh,
+            visible: true,
             position,
             rotation,
             scale,
@@ -61,6 +59,10 @@ impl Object {
     }
 
     // --- Setters --- //
+
+    pub fn set_visible(&mut self, visible: bool) {
+        self.visible = visible;
+    }
 
     pub fn set_diffuse_texture(&mut self, tex: Texture2d) {
         self.diffuse_tex = Some(tex);
