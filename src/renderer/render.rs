@@ -1,6 +1,12 @@
+<<<<<<< Updated upstream
 use std::time::Instant;
 use glium::{Display, Frame, Surface, glutin::surface::WindowSurface, winit::{event::WindowEvent, window::Window}};
 use crate::{editor::explorer::Explorer, math::vertex::Vertex, scene::{fly_camera::FlyCamera, scene::Scene}};
+=======
+use glium::{Surface, implement_vertex};
+use crate::{Engine, editor::ui::Ui_Handle, scene::{fly_camera::FlyCamera}};
+use crate::math::vertex::Vertex;
+>>>>>>> Stashed changes
 
 pub fn global_draw(display: &Display<WindowSurface>, window: &Window, target: &mut Frame, egui_ctx: &mut egui_glium::EguiGlium, explorer: &mut Explorer, camera: &mut FlyCamera, scene: &mut Scene, last_frame: &mut f32) {
     let now = Instant::now().elapsed().as_secs_f32(); let dt = now - *last_frame;
@@ -46,9 +52,22 @@ pub fn global_draw(display: &Display<WindowSurface>, window: &Window, target: &m
     };
     scene.draw(target, &indices, &program, &params);
     
+<<<<<<< Updated upstream
     egui_ctx.run(window, |ctx| {
         explorer.draw(ctx, scene);
     });
+=======
+    // --- Ui --- //
+
+    let ui = engine.imgui_context.frame();
+    ui_handle.draw(ui, &mut scene, &engine.display, &mut engine.materials);
+    engine.imgui_platform.prepare_render(ui, &engine.window);
+    engine.imgui_renderer.render(&mut target_frame, engine.imgui_context.render()).expect("rendering ImGui");
+    ui_handle.explorer.apply_action(&mut scene);
+
+    engine.target_frame = Some(target_frame);
+    engine.scene = Some(scene);
+>>>>>>> Stashed changes
 
     egui_ctx.paint(display, target);
 }

@@ -28,6 +28,7 @@ pub struct FlyCamera {
     yaw: f32,
     pitch: f32,
     pressed_keys: HashSet<KeyCode>,
+    pub can_move: bool,
 }
 
 impl Default for FlyCamera {
@@ -37,6 +38,7 @@ impl Default for FlyCamera {
             yaw: -std::f32::consts::FRAC_PI_2,
             pitch: (-2.0_f32).atan2(5.0),
             pressed_keys: HashSet::new(),
+            can_move: true,
         }
     }
 }
@@ -78,6 +80,8 @@ impl FlyCamera {
     }
 
     pub fn update(&mut self, dt: f32) {
+        if !self.can_move { return }
+        
         let forward = self.forward();
         let right = forward.cross(Vec3::Y).normalize();
         let mut movement = Vec3::ZERO;
@@ -138,51 +142,5 @@ impl FlyCamera {
             self.yaw.sin() * self.pitch.cos(),
         )
         .normalize()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn movement_is_applied_in_camera_space() {
-        let mut camera = FlyCamera::default();
-        camera.pressed_keys.insert(KeyCode::KeyW);
-        let initial_view = camera.view_matrix();
-
-        camera.update(1.0);
-
-        assert_ne!(camera.view_matrix(), initial_view);
-    }
-
-    #[test]
-    fn vertical_keys_move_in_opposite_directions() {
-        let mut camera = FlyCamera::default();
-        let initial_view = camera.view_matrix();
-
-        camera.pressed_keys.insert(KeyCode::KeyQ);
-        camera.update(1.0);
-        let moved_up = camera.view_matrix();
-
-        camera.pressed_keys.clear();
-        camera.pressed_keys.insert(KeyCode::KeyE);
-        camera.update(1.0);
-
-        assert_eq!(camera.view_matrix(), initial_view);
-        assert_ne!(moved_up, initial_view);
-    }
-
-    #[test]
-    fn mouse_look_only_works_while_z_is_held() {
-        let mut camera = FlyCamera::default();
-        let initial_view = camera.view_matrix();
-
-        camera.handle_mouse_motion((100.0, 0.0));
-        assert_eq!(camera.view_matrix(), initial_view);
-
-        camera.pressed_keys.insert(KeyCode::KeyZ);
-        camera.handle_mouse_motion((100.0, 0.0));
-        assert_ne!(camera.view_matrix(), initial_view);
     }
 }

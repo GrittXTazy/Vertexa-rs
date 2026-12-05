@@ -1,3 +1,5 @@
+use winit::keyboard::KeyCode::Escape;
+
 use crate::scene::fly_camera::FlyCamera;
 
 pub fn parse_device_events(event: glium::winit::event::DeviceEvent, camera: &mut FlyCamera) {

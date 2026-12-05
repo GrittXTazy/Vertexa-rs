@@ -14,11 +14,22 @@ pub fn parse_window_events(event: glium::winit::event::WindowEvent, target_windo
         },
 
         glium::winit::event::WindowEvent::RedrawRequested => {
+<<<<<<< Updated upstream
             let mut target: Frame = display.draw();
                 
                 global_draw(display, window, &mut target, egui_ctx, explorer, camera, scene, last_frame);
             
             target.finish().unwrap();
+=======
+            ui_handle.record_frame();
+            engine.target_frame = Some(engine.display.draw());
+            if engine.target_frame.is_some() {
+                global_draw(engine, ui_handle, camera);
+                if let Some(frame) = engine.target_frame.take() {
+                    frame.finish().unwrap();
+                }
+            }
+>>>>>>> Stashed changes
         },
 
         glium::winit::event::WindowEvent::CursorMoved { position, .. } => {

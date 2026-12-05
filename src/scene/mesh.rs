@@ -93,7 +93,74 @@ impl Mesh{
             shape: None,
             transformation: Mat4::IDENTITY,
         }
-    } 
+    }
+
+    pub fn Sphere() -> Self {
+        const LATITUDE_SEGMENTS: usize = 16;
+        const LONGITUDE_SEGMENTS: usize = 32;
+
+        let mut vertices = Vec::with_capacity(LONGITUDE_SEGMENTS * LATITUDE_SEGMENTS * 6);
+
+        let vertex = |latitude: usize, longitude: usize| {
+            let theta = std::f32::consts::PI * latitude as f32 / LATITUDE_SEGMENTS as f32;
+            let phi = 2.0 * std::f32::consts::PI * longitude as f32
+                / LONGITUDE_SEGMENTS as f32;
+            let (sin_theta, cos_theta) = theta.sin_cos();
+            let (sin_phi, cos_phi) = phi.sin_cos();
+            let position = [sin_theta * cos_phi, cos_theta, sin_theta * sin_phi];
+
+            Vertex {
+                position,
+                normal: position,
+                tex_coords: [
+                    longitude as f32 / LONGITUDE_SEGMENTS as f32,
+                    1.0 - latitude as f32 / LATITUDE_SEGMENTS as f32,
+                ],
+            }
+        };
+
+        for longitude in 0..LONGITUDE_SEGMENTS {
+            let next_longitude = longitude + 1;
+
+            // Top cap.
+            vertices.extend([
+                vertex(0, longitude),
+                vertex(1, longitude),
+                vertex(1, next_longitude),
+            ]);
+
+            // Triangulated latitude bands, with outward-facing winding.
+            for latitude in 1..LATITUDE_SEGMENTS - 1 {
+                let upper_left = vertex(latitude, longitude);
+                let upper_right = vertex(latitude, next_longitude);
+                let lower_left = vertex(latitude + 1, longitude);
+                let lower_right = vertex(latitude + 1, next_longitude);
+
+                vertices.extend([
+                    upper_left,
+                    upper_right,
+                    lower_left,
+                    upper_right,
+                    lower_right,
+                    lower_left,
+                ]);
+            }
+
+            // Bottom cap.
+            vertices.extend([
+                vertex(LATITUDE_SEGMENTS, longitude),
+                vertex(LATITUDE_SEGMENTS - 1, longitude),
+                vertex(LATITUDE_SEGMENTS - 1, next_longitude),
+            ]);
+        }
+
+        Self {
+            vertices,
+            shape: None,
+            transformation: Mat4::IDENTITY,
+        }
+    }
+
     pub fn set_transformation(&mut self, position: [f32; 3], rotation: [f32; 3], scale: [f32; 3],) -> [[f32; 4]; 4] {
         let (sx, cx) = rotation[0].sin_cos();
         let (sy, cy) = rotation[1].sin_cos();

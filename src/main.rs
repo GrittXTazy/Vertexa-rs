@@ -44,6 +44,41 @@ fn main() {
             }
             
 
+<<<<<<< Updated upstream
         })
         .unwrap();
 }
+=======
+    let event_loop = engine.event_loop.take().expect("event loop already taken");
+    event_loop.run(move |ev, window_target| {
+        engine.imgui_platform.handle_event(engine.imgui_context.io_mut(), &engine.window, &ev);
+   
+        match ev {
+            Event::NewEvents(_) => {
+                let now = Instant::now();
+                let frame_time = now - last_frame;
+                last_frame = now;
+
+                engine.imgui_context.io_mut().update_delta_time(frame_time);
+
+                if let Some(scene) = engine.scene.as_mut() {
+                    ui_handle.physics.update(scene, frame_time);
+                }
+            }
+            glium::winit::event::Event::WindowEvent { event, .. } => {
+                parse_window_events(event, &window_target, &mut engine, &mut ui_handle, &mut camera);
+            },
+            glium::winit::event::Event::DeviceEvent { event, ..} => {
+                parse_device_events(event, &mut camera);
+            },
+            glium::winit::event::Event::AboutToWait => {
+                engine.imgui_platform
+                    .prepare_frame(engine.imgui_context.io_mut(), &engine.window)
+                    .expect("preparing ImGui frame");
+                engine.window.request_redraw();
+            },
+            _ => (),
+        }
+    }).unwrap();
+}
+>>>>>>> Stashed changes
