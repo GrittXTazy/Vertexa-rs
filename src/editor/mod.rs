@@ -1,4 +1,5 @@
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 pub mod node;
 pub mod explorer;
 =======
@@ -10,4 +11,12 @@ pub mod physics;
 pub mod properties;
 pub mod material_creator;
 pub mod ui;
+>>>>>>> Stashed changes
+=======
+pub mod interface;
+pub mod node;
+
+pub mod explorer;
+pub mod properties;
+pub mod light_editor;
 >>>>>>> Stashed changes

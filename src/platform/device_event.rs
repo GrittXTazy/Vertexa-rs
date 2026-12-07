@@ -6,7 +6,7 @@ pub fn parse_device_events(event: glium::winit::event::DeviceEvent, camera: &mut
     match event {
         glium::winit::event::DeviceEvent::MouseMotion { delta } => {
             camera.handle_mouse_motion(delta);
-        },
-        _ => ()
+        }
+        _ => (),
     }
 }

@@ -2,6 +2,7 @@
 extern crate glium;
 extern crate image;
 
+<<<<<<< Updated upstream
 mod math;
 mod platform;
 mod scene;
@@ -80,5 +81,13 @@ fn main() {
             _ => (),
         }
     }).unwrap();
+}
+>>>>>>> Stashed changes
+=======
+use vertexa::platform::app::App;
+
+fn main() {
+    let mut app = App::new();
+    app.run();
 }
 >>>>>>> Stashed changes

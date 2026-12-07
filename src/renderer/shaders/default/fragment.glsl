@@ -1,41 +1,40 @@
 #version 140
 
+in vec3 v_world_pos;
 in vec3 v_normal;
-in vec3 v_position;
 in vec2 v_tex_coords;
+in vec4 v_color;
 
+<<<<<<< Updated upstream:src/renderer/shaders/default/fragment.glsl
 out vec4 color;
 
+=======
+>>>>>>> Stashed changes:src/renderer/shaders/default_fragment_shader.glsl
 uniform vec3 u_light;
+uniform vec3 u_light_color;
+uniform float u_light_intensity;
+uniform vec3 u_sun_direction;
+uniform vec3 u_sun_color;
+uniform float u_sun_intensity;
 uniform sampler2D diffuse_tex;
 uniform sampler2D normal_tex;
 
-const vec3 specular_color = vec3(1.0, 1.0, 1.0);
-
-mat3 cotangent_frame(vec3 normal, vec3 pos, vec2 uv) {
-    vec3 dp1 = dFdx(pos);
-    vec3 dp2 = dFdy(pos);
-    vec2 duv1 = dFdx(uv);
-    vec2 duv2 = dFdy(uv);
-
-    vec3 dp2perp = cross(dp2, normal);
-    vec3 dp1perp = cross(normal, dp1);
-    vec3 T = dp2perp * duv1.x + dp1perp * duv2.x;
-    vec3 B = dp2perp * duv1.y + dp1perp * duv2.y;
-
-    float invmax = inversesqrt(max(dot(T, T), dot(B, B)));
-    return mat3(T * invmax, B * invmax, normal);
-}
+out vec4 f_color;
 
 void main() {
-    vec3 diffuse_color = texture(diffuse_tex, v_tex_coords).rgb;
-    vec3 ambient_color = diffuse_color * 0.1;
+    vec3 n = normalize(v_normal);
+    vec3 l = normalize(u_light - v_world_pos);
+    float diffuse = max(dot(n, l), 0.0);
+    float sun_diffuse = max(dot(n, normalize(u_sun_direction)), 0.0);
 
-    vec3 v_normal_unit = normalize(v_normal);
-    vec3 normal_map = texture(normal_tex, v_tex_coords).rgb;
-    mat3 tbn = cotangent_frame(v_normal_unit, v_position, v_tex_coords);
-    vec3 real_normal = normalize(tbn * -(normal_map * 2.0 - 1.0));
+    vec4 texel = texture(diffuse_tex, v_tex_coords);
+    vec3 base_color = texel.rgb + v_color.rgb;
+    vec3 ambient = 0.15 * base_color;
+    vec3 lit = ambient
+        + diffuse * base_color * u_light_color * u_light_intensity
+        + sun_diffuse * base_color * u_sun_color * u_sun_intensity * 0.2;
 
+<<<<<<< Updated upstream:src/renderer/shaders/default/fragment.glsl
     float diffuse = max(dot(real_normal, normalize(u_light)), 0.0);
 
     vec3 camera_dir = normalize(-v_position);
@@ -44,3 +43,7 @@ void main() {
 
     color = vec4(ambient_color + diffuse * diffuse_color + specular * specular_color, 1.0);
 }
+=======
+    f_color = vec4(lit, texel.a * v_color.a);
+}
+>>>>>>> Stashed changes:src/renderer/shaders/default_fragment_shader.glsl

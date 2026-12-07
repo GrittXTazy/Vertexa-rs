@@ -1,14 +1,24 @@
 use std::collections::HashSet;
 
 use glam::Vec3;
-use glium::winit::{event::{ElementState, KeyEvent},keyboard::{KeyCode, PhysicalKey}};
-use glium::winit::{dpi::PhysicalPosition, window::{CursorGrabMode, Window}};
+use glium::winit::{
+    dpi::PhysicalPosition,
+    window::{CursorGrabMode, Window},
+};
+use glium::winit::{
+    event::{ElementState, KeyEvent},
+    keyboard::{KeyCode, PhysicalKey},
+};
 
 const BASE_SPEED: f32 = 5.0;
-const SHIFT_MULTIPLIER: f32 = 3.0;
+const SHIFT_MULTIPLIER: f32 = 10.0;
 const MOUSE_SENSITIVITY: f32 = 0.0025;
 
-pub fn stop_cursor_look(window: &Window, cursor_position: &mut Option<PhysicalPosition<f64>>, look_start_position: &mut Option<PhysicalPosition<f64>>) {
+pub fn stop_cursor_look(
+    window: &Window,
+    cursor_position: &mut Option<PhysicalPosition<f64>>,
+    look_start_position: &mut Option<PhysicalPosition<f64>>,
+) {
     let restore_result = look_start_position
         .take()
         .map(|position| {
