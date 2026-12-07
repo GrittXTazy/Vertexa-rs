@@ -1,11 +1,4 @@
-<<<<<<< Updated upstream
-use egui::accesskit::Node;
-
-
-#[derive(Debug, Clone)]
-=======
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
->>>>>>> Stashed changes
 pub struct NodeId(pub u64);
 
 #[derive(Debug, Clone)]

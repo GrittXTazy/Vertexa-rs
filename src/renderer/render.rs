@@ -1,36 +1,7 @@
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-use std::time::Instant;
-use glium::{Display, Frame, Surface, glutin::surface::WindowSurface, winit::{event::WindowEvent, window::Window}};
-use crate::{editor::explorer::Explorer, math::vertex::Vertex, scene::{fly_camera::FlyCamera, scene::Scene}};
-=======
-use glium::{Surface, implement_vertex};
-use crate::{Engine, editor::ui::Ui_Handle, scene::{fly_camera::FlyCamera}};
-use crate::math::vertex::Vertex;
->>>>>>> Stashed changes
-
-pub fn global_draw(display: &Display<WindowSurface>, window: &Window, target: &mut Frame, egui_ctx: &mut egui_glium::EguiGlium, explorer: &mut Explorer, camera: &mut FlyCamera, scene: &mut Scene, last_frame: &mut f32) {
-    let now = Instant::now().elapsed().as_secs_f32(); let dt = now - *last_frame;
-    let indices = glium::index::NoIndices(glium::index::PrimitiveType::TrianglesList);
-
-    let vertex_shader_src = include_str!("shaders/default_vertex_shader.glsl");
-    let fragment_shader_src = include_str!("shaders/default_fragment_shader.glsl");
-
-    implement_vertex!(Vertex, position, normal, tex_coords);
-    let program = glium::Program::from_source(display, vertex_shader_src, fragment_shader_src, None).unwrap();
-
-    camera.update(0.02);
-    scene.view = camera.view_matrix();
-
-    let perspective = {
-        let (width, height) = target.get_dimensions();
-        let aspect_ratio = height as f32 / width as f32;
-=======
 use std::{collections::HashMap, rc::Rc};
 
 use crate::math::vertex::Vertex;
 use crate::{
-    Engine,
     editor::interface::MainUi,
     scene::{fly_camera::FlyCamera, mesh::InstanceAttr, scene::Scene},
 };
@@ -52,8 +23,8 @@ pub struct EnigneRenderer {
 
 impl EnigneRenderer {
     pub fn new(display: &Display<WindowSurface>) -> Self {
-        let default_vertex_shader = include_str!("shaders/default_vertex_shader.glsl");
-        let default_fragment_shader = include_str!("shaders/default_fragment_shader.glsl");
+        let default_vertex_shader = include_str!("shaders/default/vertex.glsl");
+        let default_fragment_shader = include_str!("shaders/default/fragment.glsl");
 
         let program = Program::from_source(
             display,
@@ -106,21 +77,17 @@ impl EnigneRenderer {
             }
         }
 
-        // 2. Для каждой группы — переиспользуем кэш-буфер, обновляем .write().
         for (key, instances) in groups {
             let Some(shape) = self.find_shape(scene, key) else {
                 continue;
             };
 
-            // получаем/создаём буфер нужной длины
             let buf = match self.instance_cache.get_mut(&key) {
                 Some(b) if b.len() >= instances.len() => {
-                    // обновляем только использованную часть
                     b.slice_mut(..instances.len()).unwrap().write(&instances);
                     b
                 }
                 _ => {
-                    // (пере)создаём — если буфера нет или он мал
                     let new_buf =
                         VertexBuffer::dynamic(display, &instances).expect("instance buffer");
                     self.instance_cache.insert(key, new_buf);
@@ -175,58 +142,12 @@ impl EnigneRenderer {
     pub fn set_program(&mut self, program: Program) {
         self.program = program;
     }
->>>>>>> Stashed changes
 
     pub fn get_vertex_shader(&self) -> String {
         self.default_vertex_shader.clone()
     }
 
-<<<<<<< Updated upstream
-        let f = 1.0 / (fov / 2.0).tan();
-
-        [
-            [f * aspect_ratio, 0.0, 0.0, 0.0],
-            [0.0, f, 0.0, 0.0],
-            [0.0, 0.0, (zfar + znear) / (zfar - znear), 1.0],
-            [0.0, 0.0, -(2.0 * zfar * znear) / (zfar - znear), 0.0],
-        ]
-    };
-
-    scene.set_perspective(&perspective);
-    target.clear_color_and_depth((0.2, 0.2, 0.2, 1.0), 1.0);
-    let params = glium::DrawParameters {
-        depth: glium::Depth {
-            test: glium::draw_parameters::DepthTest::IfLess,
-            write: true,
-            ..Default::default()
-        },
-        backface_culling: glium::BackfaceCullingMode::CullClockwise,
-        ..Default::default()
-    };
-    scene.draw(target, &indices, &program, &params);
-    
-<<<<<<< Updated upstream
-    egui_ctx.run(window, |ctx| {
-        explorer.draw(ctx, scene);
-    });
-=======
-    // --- Ui --- //
-
-    let ui = engine.imgui_context.frame();
-    ui_handle.draw(ui, &mut scene, &engine.display, &mut engine.materials);
-    engine.imgui_platform.prepare_render(ui, &engine.window);
-    engine.imgui_renderer.render(&mut target_frame, engine.imgui_context.render()).expect("rendering ImGui");
-    ui_handle.explorer.apply_action(&mut scene);
-
-    engine.target_frame = Some(target_frame);
-    engine.scene = Some(scene);
->>>>>>> Stashed changes
-
-    egui_ctx.paint(display, target);
-}
-=======
     pub fn get_fragment_shader(&self) -> String {
         self.default_fragment_shader.clone()
     }
 }
->>>>>>> Stashed changes

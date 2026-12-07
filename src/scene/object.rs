@@ -1,23 +1,9 @@
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-use glam::Vec3;
-use glium::{Display, Texture2d, glutin::surface::WindowSurface, texture::texture2d};
-=======
-use glam::{Mat4, Quat, Vec3, Vec4};
-use glium::{Display, Frame, Program, Surface, Texture2d, glutin::surface::WindowSurface, index::NoIndices, texture::texture2d, uniform};
-use rapier3d::{dynamics::RigidBodyHandle, geometry::ColliderHandle, pipeline::PhysicsWorld};
->>>>>>> Stashed changes
-use uuid::Uuid;
-
-use crate::{editor::node::NodeId, scene::{self, material_mesh::MaterialMesh, mesh::Mesh, scene::Scene}};
-=======
 use glam::{Vec3, Vec4};
 use glium::{Display, Texture2d, glutin::surface::WindowSurface};
 use rapier3d::{dynamics::RigidBodyHandle, geometry::ColliderHandle, glamx::Quat, pipeline::PhysicsWorld};
 use uuid::Uuid;
 
-use crate::{editor::node::NodeId, scene::{mesh::Mesh, scene::Scene}};
->>>>>>> Stashed changes
+use crate::{editor::node::NodeId, scene::{material_mesh::MaterialMesh, mesh::Mesh, scene::Scene}};
 
 pub fn create_none_texture(
     tile_dimensions: [u8; 2],
@@ -48,16 +34,6 @@ pub struct Object {
     pub node_id: NodeId,
     pub name: String,
     pub mesh: Mesh,
-<<<<<<< Updated upstream
-    pub visible: bool,
-<<<<<<< Updated upstream
-    pub position: Option<Vec3>,
-    pub rotation: Option<Vec3>,
-    pub scale: Option<Vec3>,
-=======
-    
-    pub collider: Option<RigidBodyHandle>,
-=======
 
     pub collider_handle: ColliderHandle,
     pub rigidbody_handle: RigidBodyHandle,
@@ -67,13 +43,6 @@ pub struct Object {
     pub position: Vec3,
     pub rotation: Vec3,
     pub scale: Vec3,
->>>>>>> Stashed changes
-
-    pub color: [f32; 4],
-    pub position: Vec3,
-    pub rotation: Vec3,
-    pub scale: Vec3,
->>>>>>> Stashed changes
 
     pub material: MaterialMesh,
 }
@@ -85,28 +54,11 @@ impl Object {
             node_id,
             name,
             mesh,
-<<<<<<< Updated upstream
-            visible: true,
-<<<<<<< Updated upstream
-            position,
-            rotation,
-            scale,
-=======
-=======
             rigidbody_handle,
             collider_handle,
 
             visible: true,
             color: Vec4::new(0.0, 0.0, 0.0, 255.0),
-            position: position.unwrap_or(Vec3::ZERO),
-            rotation: rotation.unwrap_or(Vec3::ZERO),
-            scale: scale.unwrap_or(Vec3::ONE),
->>>>>>> Stashed changes
-
-            collider: None,
->>>>>>> Stashed changes
-
-            color: [0.0, 0.0, 0.0, 0.0],
             position: position.unwrap_or(Vec3::ZERO),
             rotation: rotation.unwrap_or(Vec3::ZERO),
             scale: scale.unwrap_or(Vec3::ONE),
@@ -124,53 +76,13 @@ impl Object {
         }
     }
 
-<<<<<<< Updated upstream
-    pub fn set_position(&mut self, position: Vec3) {
-        self.position = position;
-    }
-
-    pub fn set_rotation(&mut self, rotation: Vec3) {
-        self.rotation = rotation;
-    }
-
-    pub fn set_scale(&mut self, scale: Vec3) {
-        self.scale = scale;
-    }
-
-    pub fn set_material(&mut self, material: MaterialMesh) {
-        self.material = material;
-    }
-
-    // --- //
-
-    pub fn with_position(mut self, position: Vec3) -> Self {
-        self.position = position;
-        self
-    }
-
-    pub fn with_rotation(mut self, rotation: Vec3) -> Self {
-        self.rotation = rotation;
-        self
-    }
-
-    pub fn with_scale(mut self, scale: Vec3) -> Self {
-        self.scale = scale;
-        self
-    }
-
-    pub fn with_material(mut self, material: MaterialMesh) -> Self {
-        self.material = material;
-        self
-=======
     pub fn update(&mut self, dt: f32, world: &PhysicsWorld) {
         let mut body = world.bodies[self.rigidbody_handle].clone();
 
         let t = body.translation();
         let (rx, ry, rz) = body.rotation().to_euler(rapier3d::glamx::EulerRot::XYZ);
-        body.set_rotation(Quat::from_euler(rapier3d::glamx::EulerRot::XYZ, rx + dt, ry + dt, rz + dt), true);
         self.position = Vec3::new(t.x, t.y, t.z);
         self.rotation = Vec3::new(rx, ry, rz);
->>>>>>> Stashed changes
     }
 
     // --- Setters --- //
@@ -192,31 +104,8 @@ impl Object {
     pub fn get_diffuse_texture<'a>(&'a self, scene: &'a Scene) -> Option<&'a Texture2d> {
         Some(self.material.diffuse.as_ref().map_or(&scene.none_texture, |v| v))
     }
-<<<<<<< Updated upstream
-}
-=======
 
     pub fn get_color(&self) -> Vec4 {
-        Vec4::from_array(self.color)
-    }
-
-    pub fn update(&mut self, world: &PhysicsWorld) {
-        let Some(body_handle) = self.collider else { return };
-        let Some(body) = world.bodies.get(body_handle) else { return };
-
-        let t = body.translation();
-        self.set_position(Vec3::new(t.x, t.y, t.z));
-
-        let (x, y, z) = body
-            .rotation()
-            .to_euler(rapier3d::glamx::EulerRot::XYZ);
-        self.set_rotation(Vec3::new(x, y, z));
-    }
-
-    // --- Flags --- //
-
-    pub fn is_visible(&self) -> bool {
-        self.visible
+        Vec4::from_array(self.color.to_array())
     }
 }
->>>>>>> Stashed changes
