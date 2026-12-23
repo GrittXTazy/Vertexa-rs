@@ -12,7 +12,7 @@ use glutin::{
     context::{ContextApi, ContextAttributes, ContextAttributesBuilder, GlProfile, Version},
     display::GetGlDisplay,
     prelude::{GlDisplay, NotCurrentGlContext},
-    surface::{SurfaceAttributesBuilder, WindowSurface},
+    surface::{GlSurface, SurfaceAttributesBuilder, SwapInterval, WindowSurface},
 };
 use uuid::Uuid;
 use winit::{
@@ -81,6 +81,11 @@ impl Engine {
         let context = context
             .make_current(&surface)
             .expect("Failed to make OpenGL context current");
+
+        // Avoid rendering continuously between display refreshes when supported.
+        if let Err(error) = surface.set_swap_interval(&context, SwapInterval::Wait(NonZeroU32::new(1).unwrap())) {
+            eprintln!("Could not enable vertical synchronization: {error}");
+        }
 
         let display = glium::Display::from_context_surface(context, surface)
             .expect("Failed to create glium Display");

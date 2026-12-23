@@ -1,6 +1,6 @@
 use glium::Texture2d;
 use uuid::Uuid;
-use std::rc::Rc;
+use std::{path::PathBuf, rc::Rc};
 
 #[derive(Debug, Clone)]
 pub struct MaterialMesh{
@@ -13,4 +13,5 @@ pub struct MaterialMesh{
 
     pub normal_map: Option<Rc<Texture2d>>,
     pub diffuse: Option<Rc<Texture2d>>,
+    pub diffuse_path: Option<PathBuf>,
 }

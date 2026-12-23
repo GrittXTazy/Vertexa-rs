@@ -1,9 +1,8 @@
-use std::{char::MAX, collections::HashSet};
+use std::{char::MAX, collections::HashSet, path::PathBuf, rc::Rc};
 
 use crate::{
     editor::node::{BaseNode, NodeId},
     scene::{
-        light::{PointLight, SunLight},
         mesh::Mesh,
         object::{Object, create_none_texture},
     },
@@ -34,13 +33,9 @@ pub enum SceneAction {
 
     SetObjectScale(Uuid, [f32; 3]),
     ChangeObjectColor(Uuid, [f32; 4]),
+    SetObjectDiffuseTexture(Uuid, Option<Rc<Texture2d>>, Option<PathBuf>),
     SetVisible(Uuid, bool),
 
-    SunSetDirectionX(f32),
-    SunSetDirectionY(f32),
-    SunSetDirectionZ(f32),
-    SunSetColor(Vec3),
-    SunSetIntensity(f32),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -58,8 +53,6 @@ pub enum SceneActionError {
 
 pub struct Scene {
     pub objects: Vec<Object>,
-    pub lights: Vec<PointLight>,
-    pub sun: SunLight,
     pub actions: Vec<SceneAction>,
     pub selected_object: Option<Uuid>,
 
@@ -81,8 +74,6 @@ impl Scene {
     pub fn new(display: &Display<WindowSurface>) -> Self {
         Self {
             objects: Vec::new(),
-            lights: Vec::new(),
-            sun: SunLight::default(),
             actions: Vec::new(),
             selected_object: None,
 
@@ -112,7 +103,7 @@ impl Scene {
     pub fn default_scene(&mut self, display: &Display<WindowSurface>) {
         let cube_mesh = Mesh::cube_with_buffer(display).expect("creating cube mesh");
 
-        for i in 0..1000 {
+        for i in 0..5 {
             self.new_object(
                 "Cube",
                 cube_mesh.clone(),
@@ -145,9 +136,11 @@ impl Scene {
             substeps += 1;
         }
 
-        for obj in &mut self.objects {
-            if !self.world.bodies[obj.rigidbody_handle].is_fixed() {
-                obj.update(dt, &mut self.world);
+        if substeps > 0 {
+            for obj in &mut self.objects {
+                if !self.world.bodies[obj.rigidbody_handle].is_fixed() {
+                    obj.update(dt, &self.world);
+                }
             }
         }
     }
@@ -168,9 +161,7 @@ impl Scene {
     }
 
     pub fn get_object_by_node_id(&self, node_id: NodeId) -> Option<&Object> {
-        self.objects
-            .iter()
-            .find(|object| object.node_id.0 == node_id.0)
+        self.objects.iter().find(|object| object.node_id.0 == node_id.0)
     }
 
     pub fn get_object_by_id(&mut self, id: &Uuid) -> Result<&Object, SceneActionError> {
@@ -284,11 +275,7 @@ impl Scene {
         if let Some(parent) = parent {
             if let Some(parent_node) = self.nodes.iter_mut().find(|node| node.id.0 == parent.0) {
                 node.parent = Some(parent.clone());
-                if !parent_node
-                    .childrens
-                    .iter()
-                    .any(|child| child.0 == node_id.0)
-                {
+                if !parent_node.childrens.iter().any(|child| child.0 == node_id.0) {
                     parent_node.childrens.push(node_id);
                 }
             }
@@ -297,15 +284,6 @@ impl Scene {
         self.nodes.push(node);
         self.objects.push(obj);
         self.objects.last().unwrap()
-    }
-
-    pub fn new_light(&mut self, position: [f32; 3]) {
-        self.new_colored_light(Vec3::from_array(position), Vec3::ONE, 20.0, 0.15);
-    }
-
-    pub fn new_colored_light(&mut self, position: Vec3, color: Vec3, intensity: f32, radius: f32) {
-        self.lights
-            .push(PointLight::new(position, color, intensity.max(0.0), radius));
     }
 
     // --- Nodes --- //
@@ -458,12 +436,12 @@ impl Scene {
             ChangeObjectColor(id, color) => {
                 self.get_object_by_id_mut(id)?.color = Vec4::from_array(*color);
             }
+            SetObjectDiffuseTexture(id, texture, path) => {
+                let material = &mut self.get_object_by_id_mut(id)?.material;
+                material.diffuse = texture.clone();
+                material.diffuse_path = path.clone();
+            }
 
-            SunSetDirectionX(x) => self.sun.direction.x = *x,
-            SunSetDirectionY(y) => self.sun.direction.y = *y,
-            SunSetDirectionZ(z) => self.sun.direction.z = *z,
-            SunSetColor(color) => self.sun.color = *color,
-            SunSetIntensity(intensity) => self.sun.intensity = *intensity,
         }
         Ok(())
     }

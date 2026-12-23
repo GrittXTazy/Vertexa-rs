@@ -1,5 +1,5 @@
 use crate::{
-    editor::{explorer::Explorer, light_editor::lightEditor, properties::Properties}, scene::scene::{Scene, SceneAction},
+    editor::{explorer::Explorer, properties::Properties}, scene::scene::{Scene, SceneAction},
 };
 use glium::Display;
 use glutin::surface::WindowSurface;
@@ -18,18 +18,14 @@ pub struct MainUi {
     pub imgui_renderer: Renderer,
     explorer: Explorer,
     properties: Properties,
-    light_editor: lightEditor,
 }
 
 impl MainUi {
     pub fn new(display: &Display<WindowSurface>) -> Self {
         let mut imgui_context = imgui::Context::create();
         imgui_context.set_ini_filename(None);
-        imgui_context
-            .fonts()
-            .add_font(&[imgui::FontSource::DefaultFontData { config: None }]);
-        let imgui_renderer =
-            Renderer::new(&mut imgui_context, display).expect("creating ImGui renderer");
+        imgui_context.fonts().add_font(&[imgui::FontSource::DefaultFontData { config: None }]);
+        let imgui_renderer = Renderer::new(&mut imgui_context, display).expect("creating ImGui renderer");
         let imgui_platform = WinitPlatform::new(&mut imgui_context);
 
         Self {
@@ -39,22 +35,16 @@ impl MainUi {
             imgui_renderer,
             explorer: Explorer::new(),
             properties: Properties::new(),
-            light_editor: lightEditor::new(),
         }
     }
 
     pub fn take_actions(&mut self) -> Vec<SceneAction> {
         self.actions.append(&mut self.explorer.take_actions());
         self.actions.append(&mut self.properties.taka_actions());
-        self.actions.append(&mut self.light_editor.take_actions());
         std::mem::take(&mut self.actions)
     }
 
-    pub fn draw(
-        &mut self,
-        scene: &Scene,
-        display: &Display<WindowSurface>,
-    ) {
+    pub fn draw(&mut self, scene: &Scene, display: &Display<WindowSurface>) {
         let ui = self.imgui_context.frame();
 
         let display_size = ui.io().display_size;
@@ -109,9 +99,6 @@ impl MainUi {
                         self.explorer.draw(ui, scene, display);
                     }
 
-                    if let Some(_tab) = ui.tab_item("Light") {
-                        self.light_editor.draw(ui, scene);
-                    }
                 }
             });
 
@@ -141,7 +128,7 @@ impl MainUi {
 
                 if let Some(_tab_bar) = ui.tab_bar("##left-panel-buttom-tabs") {
                     if let Some(_tab) = ui.tab_item("Properties") {
-                        self.properties.draw(ui, scene);
+                        self.properties.draw(ui, scene, display);
                     }
 
                 }

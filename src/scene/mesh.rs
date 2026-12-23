@@ -41,18 +41,20 @@ impl InstanceAttr {
 
 #[derive(Debug, Clone)]
 pub struct Mesh {
-    pub vertices: Vec<Vertex>,
+    pub vertices: Rc<[Vertex]>,
     pub indices: Option<Rc<IndexBuffer<u32>>>,
     pub shape: Option<Rc<VertexBuffer<Vertex>>>,
+    bounds_radius: f32,
     transformation: Mat4,
 }
 
 impl Mesh {
     pub fn new() -> Self {
         Self {
-            vertices: Vec::new(),
+            vertices: Rc::from([]),
             indices: None,
             shape: None,
+            bounds_radius: 0.0,
             transformation: Mat4::IDENTITY,
         }
     }
@@ -62,20 +64,29 @@ impl Mesh {
         vertices: Vec<Vertex>,
     ) -> Result<Self, glium::vertex::BufferCreationError> {
         let shape = Rc::new(glium::vertex::VertexBuffer::new(display, &vertices)?);
+        let bounds_radius = vertices.iter()
+            .map(|vertex| Vec3::from_array(vertex.position).length_squared())
+            .fold(0.0_f32, f32::max)
+            .sqrt();
 
         Ok(Self {
-            vertices,
+            vertices: vertices.into(),
             indices: None,
             shape: Some(shape),
+            bounds_radius,
             transformation: Mat4::IDENTITY,
         })
+    }
+
+    pub fn bounds_radius(&self) -> f32 {
+        self.bounds_radius
     }
 
     pub fn cube_with_buffer<F: glium::backend::Facade>(
         display: &F,
     ) -> Result<Self, glium::vertex::BufferCreationError> {
         let cube = Self::Cube();
-        Self::from_vertices(display, cube.vertices)
+        Self::from_vertices(display, cube.vertices.to_vec())
     }
 
     pub fn Cube() -> Self {
@@ -269,8 +280,10 @@ impl Mesh {
                     tex_coords: [1.0, 1.0],
                 },
             ]
-            .to_vec(),
+            .to_vec()
+            .into(),
             shape: None,
+            bounds_radius: 3.0_f32.sqrt(),
             transformation: Mat4::IDENTITY,
         }
     }

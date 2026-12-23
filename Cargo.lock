@@ -2750,6 +2750,7 @@ dependencies = [
  "rapier3d",
  "sysinfo",
  "uuid",
+ "windows-sys 0.61.2",
  "winit",
 ]
 

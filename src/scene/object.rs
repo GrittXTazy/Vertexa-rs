@@ -49,7 +49,7 @@ pub struct Object {
 
 impl Object {
     pub fn new(name: String, mesh: Mesh, collider_handle: ColliderHandle, rigidbody_handle: RigidBodyHandle, node_id: NodeId, position: Option<Vec3>, rotation: Option<Vec3>, scale: Option<Vec3>) -> Self {
-        Self {
+        Self {  
             id: Uuid::new_v4(),
             node_id,
             name,
@@ -71,13 +71,14 @@ impl Object {
                 emissive_intensity: 0.0, 
                 transmission: 0.0, 
                 normal_map: None, 
-                diffuse: None, 
+                diffuse: None,
+                diffuse_path: None,
             },
         }
     }
 
-    pub fn update(&mut self, dt: f32, world: &PhysicsWorld) {
-        let mut body = world.bodies[self.rigidbody_handle].clone();
+    pub fn update(&mut self, _dt: f32, world: &PhysicsWorld) {
+        let body = &world.bodies[self.rigidbody_handle];
 
         let t = body.translation();
         let (rx, ry, rz) = body.rotation().to_euler(rapier3d::glamx::EulerRot::XYZ);
